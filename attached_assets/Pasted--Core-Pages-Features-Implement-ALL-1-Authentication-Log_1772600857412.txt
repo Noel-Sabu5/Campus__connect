@@ -1,0 +1,98 @@
+
+## Core Pages & Features (Implement ALL):
+
+### 1. Authentication
+**Login.tsx** - Fullscreen centered form with Student ID + Password fields
+- Mock auth (store token in localStorage)
+- Error handling, loading states
+- Redirect to Dashboard on success
+
+### 2. Dashboard.tsx (Landing after login)
+- Hero section with "Welcome back, [Student Name]!"
+- 3x2 grid of feature cards linking to all modules
+- Quick stats: Upcoming events (3), Recent announcements (2), Transport status
+
+### 3. Campus Navigation
+**CampusMap.tsx**
+- Interactive SVG campus map with 10+ key locations (pins with tooltips)
+- Search bar for buildings/facilities
+- Directions mode between points
+
+**TransportTracker.tsx**
+- Live bus tracking (mock GPS dots on map)
+- Timetable cards for routes
+- Next bus countdown timers
+
+### 4. Academic & Events
+**AcademicCalendar.tsx**
+- Monthly calendar view (react-calendar)
+- Event badges, color-coded categories
+- Click to view details modal
+
+**Announcements.tsx**
+- Scrollable card feed (latest first)
+- Categories (Urgent, Academic, Events)
+- Read/unread status
+
+**EventNavigation.tsx**
+- Event cards with image, date, location, RSVP button
+- Filter by category/date
+- Map integration for venues
+
+**AchievementBoard.tsx**
+- Masonry grid of achievement cards
+- Categories: Students, Faculty, Sports, Academics
+- Congratulations modal on click
+
+### 5. Student Life & Services
+**SocietiesDirectory.tsx**
+- Searchable grid/list toggle
+- Society cards with join button, member count, upcoming events
+
+**CanteenMenu.tsx**
+- Tabbed menu (Breakfast/Lunch/Dinner)
+- Item cards with price, availability, dietary tags
+- Quick add to cart mockup
+
+**LibraryBooks.tsx**
+- Search + filters (genre, availability, author)
+- Book cards with borrow button
+- Due date reminders
+
+**LostFound.tsx**
+- Two tabs: "I Lost Something" / "I Found Something"
+- Form to submit items + gallery view
+- Claim button with verification
+
+### 6. Community & Discussions
+**ComplaintPanel.tsx**
+- Submit complaint form (category, description, photo upload)
+- My Complaints list with status tracking
+- Admin response thread
+
+**ConcernDiscussion.tsx**
+- Forum-style threads with upvote/comment
+- Trending/hot filters
+- Post creation form
+
+**EventDiscussion.tsx**
+- Event-specific discussion threads
+- RSVP list, polls, photo gallery
+
+## Additional Requirements:
+1. **Responsive**: Mobile-first, works on all screen sizes
+2. **State Management**: React Query for data fetching/caching (mock APIs)
+3. **Auth Guard**: Protect all routes except Login
+4. **Sidebar Navigation**: Collapsible sidebar with all modules
+5. **Mock Data**: Create realistic JSON data for all features
+6. **Error Boundaries**: Global error handling
+7. **PWA Ready**: Manifest + service worker
+8. **Performance**: Lazy load routes, optimize images
+
+## Deliverables:
+- Complete working codebase in single ZIP
+- Vite + TypeScript setup
+- `npm run dev` ready
+- README with screenshots & setup instructions
+
+Make it feel warm, welcoming, and intuitive - like a friendly campus companion!
