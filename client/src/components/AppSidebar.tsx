@@ -1,8 +1,8 @@
 import { Link, useLocation } from "wouter";
-import { 
-  Home, Map, Bus, Calendar, Bell, CalendarDays, 
-  Trophy, Users, Coffee, BookOpen, PackageSearch, 
-  AlertTriangle, MessageSquare, LogOut 
+import {
+  Home, Map, Bus, Calendar, Bell, CalendarDays,
+  Trophy, Users, Coffee, BookOpen, PackageSearch,
+  AlertTriangle, MessageSquare, LogOut, CalendarPlus
 } from "lucide-react";
 import {
   Sidebar,
@@ -32,6 +32,7 @@ const navItems = [
   { title: "Lost & Found", url: "/lost-found", icon: PackageSearch },
   { title: "Complaints", url: "/complaints", icon: AlertTriangle },
   { title: "Discussions", url: "/discussions", icon: MessageSquare },
+  { title: "Room Booking", url: "/room-booking", icon: CalendarPlus },
 ];
 
 export function AppSidebar() {
@@ -49,7 +50,7 @@ export function AppSidebar() {
             Campus Portal
           </div>
         </div>
-        
+
         <SidebarGroup>
           <SidebarGroupLabel className="text-xs uppercase tracking-wider text-muted-foreground font-semibold px-6 mb-2">
             Navigation
@@ -61,11 +62,10 @@ export function AppSidebar() {
                 return (
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton asChild isActive={isActive} tooltip={item.title}>
-                      <Link 
-                        href={item.url} 
-                        className={`flex items-center gap-3 px-6 py-2 transition-colors ${
-                          isActive ? "text-primary font-medium bg-primary/5" : "text-foreground hover:bg-accent"
-                        }`}
+                      <Link
+                        href={item.url}
+                        className={`flex items-center gap-3 px-6 py-2 transition-colors ${isActive ? "text-primary font-medium bg-primary/5" : "text-foreground hover:bg-accent"
+                          }`}
                       >
                         <item.icon className={`w-4 h-4 ${isActive ? "text-primary" : "text-muted-foreground"}`} />
                         <span>{item.title}</span>

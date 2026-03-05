@@ -118,6 +118,35 @@ export const insertLostFoundItemSchema = createInsertSchema(lostFoundItems).omit
 export const insertComplaintSchema = createInsertSchema(complaints).omit({ id: true, date: true });
 export const insertDiscussionSchema = createInsertSchema(discussions).omit({ id: true, date: true, upvotes: true, commentsCount: true });
 
+// --- Rooms ---
+export const rooms = pgTable("rooms", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  building: text("building").notNull(),
+  floor: integer("floor").notNull(),
+  capacity: integer("capacity").notNull(),
+  type: text("type").notNull(),
+  features: jsonb("features").$type<string[]>(),
+});
+
+// --- Room Bookings ---
+export const roomBookings = pgTable("room_bookings", {
+  id: serial("id").primaryKey(),
+  roomId: integer("room_id").notNull(),
+  eventName: text("event_name").notNull(),
+  bookedBy: text("booked_by").notNull(),
+  startTime: timestamp("start_time").notNull(),
+  endTime: timestamp("end_time").notNull(),
+  status: text("status").default("Pending"),
+  purpose: text("purpose").notNull(),
+});
+
+export const insertRoomSchema = createInsertSchema(rooms).omit({ id: true });
+export const insertRoomBookingSchema = createInsertSchema(roomBookings, {
+  startTime: z.coerce.date(),
+  endTime: z.coerce.date()
+}).omit({ id: true, status: true });
+
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type Announcement = typeof announcements.$inferSelect;
@@ -129,3 +158,7 @@ export type Book = typeof books.$inferSelect;
 export type LostFoundItem = typeof lostFoundItems.$inferSelect;
 export type Complaint = typeof complaints.$inferSelect;
 export type Discussion = typeof discussions.$inferSelect;
+export type Room = typeof rooms.$inferSelect;
+export type InsertRoom = z.infer<typeof insertRoomSchema>;
+export type RoomBooking = typeof roomBookings.$inferSelect;
+export type InsertRoomBooking = z.infer<typeof insertRoomBookingSchema>;

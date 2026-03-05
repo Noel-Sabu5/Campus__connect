@@ -25,11 +25,12 @@ const Library = React.lazy(() => import("@/pages/Library"));
 const LostFound = React.lazy(() => import("@/pages/LostFound"));
 const Complaints = React.lazy(() => import("@/pages/Complaints"));
 const Discussions = React.lazy(() => import("@/pages/Discussions"));
+const RoomBooking = React.lazy(() => import("@/pages/RoomBooking"));
 
 // Auth Guard Component
 function ProtectedRoute({ component: Component }: { component: React.ComponentType }) {
   const { user } = useAuthStore();
-  
+
   if (!user) {
     return <Redirect to="/login" />;
   }
@@ -69,7 +70,7 @@ function Router() {
           </Suspense>
         )}
       </Route>
-      
+
       {/* Protected Routes */}
       <Route path="/" component={() => <ProtectedRoute component={Dashboard} />} />
       <Route path="/campus-map" component={() => <ProtectedRoute component={CampusMap} />} />
@@ -84,6 +85,7 @@ function Router() {
       <Route path="/lost-found" component={() => <ProtectedRoute component={LostFound} />} />
       <Route path="/complaints" component={() => <ProtectedRoute component={Complaints} />} />
       <Route path="/discussions" component={() => <ProtectedRoute component={Discussions} />} />
+      <Route path="/room-booking" component={() => <ProtectedRoute component={RoomBooking} />} />
 
       {/* Fallback to 404 */}
       <Route component={NotFound} />

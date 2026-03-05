@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { 
+import {
   insertUserSchema, users,
   insertAnnouncementSchema, announcements,
   insertEventSchema, events,
@@ -9,7 +9,9 @@ import {
   insertBookSchema, books,
   insertLostFoundItemSchema, lostFoundItems,
   insertComplaintSchema, complaints,
-  insertDiscussionSchema, discussions
+  insertDiscussionSchema, discussions,
+  insertRoomSchema, rooms,
+  insertRoomBookingSchema, roomBookings
 } from './schema';
 
 export const errorSchemas = {
@@ -195,6 +197,53 @@ export const api = {
       path: '/api/discussions/:id/upvote' as const,
       responses: {
         200: z.custom<typeof discussions.$inferSelect>(),
+        404: errorSchemas.notFound,
+      }
+    }
+  },
+  rooms: {
+    list: {
+      method: 'GET' as const,
+      path: '/api/rooms' as const,
+      responses: {
+        200: z.array(z.custom<typeof rooms.$inferSelect>()),
+      }
+    },
+    bookings: {
+      method: 'GET' as const,
+      path: '/api/rooms/:id/bookings' as const,
+      responses: {
+        200: z.array(z.custom<typeof roomBookings.$inferSelect>()),
+        404: errorSchemas.notFound,
+      }
+    },
+    create: {
+      method: 'POST' as const,
+      path: '/api/rooms' as const,
+      input: insertRoomSchema,
+      responses: {
+        201: z.custom<typeof rooms.$inferSelect>(),
+        400: errorSchemas.validation,
+      }
+    }
+  },
+  roomBookings: {
+    create: {
+      method: 'POST' as const,
+      path: '/api/room-bookings' as const,
+      input: insertRoomBookingSchema,
+      responses: {
+        201: z.custom<typeof roomBookings.$inferSelect>(),
+        400: errorSchemas.validation,
+        409: errorSchemas.validation, // Conflict
+      }
+    },
+    updateStatus: {
+      method: 'PATCH' as const,
+      path: '/api/room-bookings/:id/status' as const,
+      input: z.object({ status: z.enum(['Pending', 'Approved', 'Rejected']) }),
+      responses: {
+        200: z.custom<typeof roomBookings.$inferSelect>(),
         404: errorSchemas.notFound,
       }
     }

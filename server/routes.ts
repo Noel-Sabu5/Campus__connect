@@ -3,23 +3,18 @@ import type { Server } from "http";
 import { storage } from "./storage";
 import { api } from "@shared/routes";
 import { z } from "zod";
-import { db } from "./db";
-import { users, announcements, events, achievements, societies, canteenItems, books, lostFoundItems, complaints, discussions } from "@shared/schema";
 
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
 
-  // Run seed function on startup
-  seedDatabase().catch(console.error);
-
   // Auth (Mock)
   app.post(api.auth.login.path, async (req, res) => {
     try {
       const { username, password } = api.auth.login.input.parse(req.body);
       const user = await storage.getUserByUsername(username);
-      
+
       // Since it's mock auth, we just check if it exists or create it
       if (user) {
         if (user.password === password) {
@@ -29,11 +24,11 @@ export async function registerRoutes(
         }
       } else {
         // Auto-create for demo purposes
-        const [newUser] = await db.insert(users).values({
+        const newUser = await storage.createUser({
           username,
           password,
           name: "Student " + username
-        }).returning();
+        });
         res.json({ token: `mock_token_${newUser.id}`, user: newUser });
       }
     } catch (e) {
@@ -173,64 +168,73 @@ export async function registerRoutes(
     res.json(updated);
   });
 
+  // Rooms
+  app.get(api.rooms.list.path, async (req, res) => {
+    const data = await storage.getRooms();
+    res.json(data);
+  });
+
+  app.post(api.rooms.create.path, async (req, res) => {
+    try {
+      const input = api.rooms.create.input.parse(req.body);
+      const created = await storage.createRoom(input);
+      res.status(201).json(created);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        res.status(400).json({ message: err.errors[0].message });
+      } else {
+        res.status(400).json({ message: "Invalid request" });
+      }
+    }
+  });
+
+  app.get(api.rooms.bookings.path, async (req, res) => {
+    const data = await storage.getRoomBookings(Number(req.params.id));
+    res.json(data);
+  });
+
+  // Room Bookings
+  app.post(api.roomBookings.create.path, async (req, res) => {
+    try {
+      const input = api.roomBookings.create.input.parse(req.body);
+
+      // Basic overlap check
+      const existingBookings = await storage.getRoomBookings(input.roomId);
+      const start = new Date(input.startTime).getTime();
+      const end = new Date(input.endTime).getTime();
+
+      const hasConflict = existingBookings.some(b => {
+        if (b.status === "Rejected") return false;
+        const bStart = new Date(b.startTime).getTime();
+        const bEnd = new Date(b.endTime).getTime();
+        return (start < bEnd && end > bStart);
+      });
+
+      if (hasConflict) {
+        return res.status(409).json({ message: "Room is already booked for this time." });
+      }
+
+      const created = await storage.submitBooking(input);
+      res.status(201).json(created);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        res.status(400).json({ message: err.errors[0].message });
+      } else {
+        res.status(400).json({ message: "Invalid request" });
+      }
+    }
+  });
+
+  app.patch(api.roomBookings.updateStatus.path, async (req, res) => {
+    try {
+      const { status } = api.roomBookings.updateStatus.input.parse(req.body);
+      const updated = await storage.updateBookingStatus(Number(req.params.id), status);
+      if (!updated) return res.status(404).json({ message: "Not found" });
+      res.json(updated);
+    } catch (e) {
+      res.status(400).json({ message: "Invalid request" });
+    }
+  });
+
   return httpServer;
-}
-
-async function seedDatabase() {
-  const existingUsers = await db.select().from(users).limit(1);
-  if (existingUsers.length > 0) return; // Already seeded
-  
-  console.log("Seeding database...");
-  
-  // Seed Users
-  await db.insert(users).values({ username: "student123", password: "password", name: "Alex Johnson" });
-
-  // Seed Announcements
-  await db.insert(announcements).values([
-    { title: "Midterm Exams Schedule Released", content: "Check the portal for your updated schedule.", category: "Academic" },
-    { title: "Campus Network Maintenance", content: "Wi-Fi will be down from 2am to 4am this Saturday.", category: "Urgent" },
-    { title: "Spring Festival 2026", content: "Join us for the annual Spring Festival next week!", category: "Events" }
-  ]);
-
-  // Seed Events
-  await db.insert(events).values([
-    { title: "Tech Career Fair", description: "Meet top tech companies looking for interns.", date: new Date(Date.now() + 7*24*60*60*1000), location: "Main Hall", category: "Career", attendees: 120 },
-    { title: "Study Group: Calculus II", description: "Peer-led study session.", date: new Date(Date.now() + 2*24*60*60*1000), location: "Library Rm 204", category: "Academic", attendees: 15 }
-  ]);
-
-  // Seed Achievements
-  await db.insert(achievements).values([
-    { title: "Hackathon Winners", recipient: "Team Alpha", category: "Students" },
-    { title: "Research Grant Awarded", recipient: "Dr. Smith", category: "Faculty" },
-    { title: "Regional Champions", recipient: "Varsity Basketball", category: "Sports" }
-  ]);
-
-  // Seed Societies
-  await db.insert(societies).values([
-    { name: "Computer Science Club", description: "For all things code.", category: "Academic", memberCount: 250 },
-    { name: "Photography Society", description: "Capture the moment.", category: "Arts", memberCount: 85 },
-    { name: "Debate Team", description: "Argue your point effectively.", category: "Academic", memberCount: 40 }
-  ]);
-
-  // Seed Canteen
-  await db.insert(canteenItems).values([
-    { name: "Avocado Toast", description: "Sourdough with smashed avocado", price: 550, category: "Breakfast", dietaryTags: ["Vegan"] },
-    { name: "Chicken Caesar Wrap", description: "Grilled chicken, lettuce, dressing", price: 800, category: "Lunch", dietaryTags: [] },
-    { name: "Pasta Bolognese", description: "Classic pasta", price: 950, category: "Dinner", dietaryTags: ["Vegetarian"] }
-  ]);
-
-  // Seed Books
-  await db.insert(books).values([
-    { title: "Introduction to Algorithms", author: "Thomas H. Cormen", genre: "Computer Science", available: true },
-    { title: "The Design of Everyday Things", author: "Don Norman", genre: "Design", available: false, dueDate: new Date(Date.now() + 3*24*60*60*1000) },
-    { title: "Calculus Early Transcendentals", author: "James Stewart", genre: "Mathematics", available: true }
-  ]);
-
-  // Seed Discussions
-  await db.insert(discussions).values([
-    { title: "Best places to study on campus?", content: "Library is too loud sometimes. Suggestions?", author: "Student_A", upvotes: 12, commentsCount: 5 },
-    { title: "Petition for later dining hall hours", content: "We need food after 10PM!", author: "Student_B", upvotes: 45, commentsCount: 15 }
-  ]);
-  
-  console.log("Seeding complete.");
 }
